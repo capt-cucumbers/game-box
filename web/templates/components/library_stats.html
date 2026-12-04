@@ -1,0 +1,13 @@
+<div id="library-stats-container" class="px-2" {% if is_oob %}hx-swap-oob="true"{% endif %}>
+    <p class="text-base-content text-xl font-bold tracking-tight">{{ "{:,}".format(total_games) }} Games</p>
+    {% set stats_list = [] %}
+    {% if is_installed_games > 0 %}{% set _ = stats_list.append("INSTALLED: " ~ "{:,}".format(is_installed_games)) %}{% endif %}
+    {% if has_update_games > 0 %}{% set _ = stats_list.append("HAS UPDATE: " ~ "{:,}".format(has_update_games)) %}{% endif %}
+    {% if missing_metadata_games > 0 %}{% set _ = stats_list.append("MISSING META: " ~ "{:,}".format(missing_metadata_games)) %}{% endif %}
+    {% if missing_manifest_games > 0 %}{% set _ = stats_list.append("MISSING MANIFEST: " ~ "{:,}".format(missing_manifest_games)) %}{% endif %}
+    {% if stats_list %}
+    <p class="text-base-content/40 mt-0.5 text-[10px] font-medium tracking-wide uppercase">
+        {{ stats_list | join(' | ') }}
+    </p>
+    {% endif %}
+</div>

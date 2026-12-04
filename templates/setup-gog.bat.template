@@ -1,0 +1,82 @@
+@echo off
+SET "GAMEDIR=%~dp0"
+pushd "%GAMEDIR%"
+
+SET "INNO={{INNOEXTRACT_PATH}}"
+IF NOT EXIST "%INNO%" (
+    ECHO Could not find innoextract.exe at: "%INNO%"
+    PAUSE
+    EXIT /B 1
+)
+
+:MENU
+CLS
+ECHO ========================================
+ECHO              GOG Game Setup
+ECHO ========================================
+ECHO.
+
+IF EXIST "unpack\" (
+    GOTO :MENU_INSTALLED
+) ELSE (
+    GOTO :MENU_NOT_INSTALLED
+)
+
+:MENU_INSTALLED
+ECHO Status: Game is INSTALLED
+ECHO.
+ECHO [U] Uninstall (Delete game files)
+ECHO [R] Re-install (Overwrite)
+ECHO [E] Exit
+ECHO.
+CHOICE /C URE /M "Select an option"
+IF ERRORLEVEL 3 GOTO :EXIT_SCRIPT
+IF ERRORLEVEL 2 GOTO :INSTALL
+IF ERRORLEVEL 1 GOTO :UNINSTALL
+GOTO :MENU
+
+:MENU_NOT_INSTALLED
+ECHO Status: Game is NOT INSTALLED
+ECHO.
+ECHO [I] Install (Unpack game)
+ECHO [E] Exit
+ECHO.
+CHOICE /C IE /M "Select an option"
+IF ERRORLEVEL 2 GOTO :EXIT_SCRIPT
+IF ERRORLEVEL 1 GOTO :INSTALL
+GOTO :MENU
+
+:UNINSTALL
+ECHO.
+ECHO Removing "unpack" directory...
+IF EXIST "unpack\" RD /S /Q "unpack"
+ECHO Done.
+PAUSE
+GOTO :MENU
+
+:INSTALL
+ECHO.
+ECHO Unpacking installers...
+SET "FOUND_INSTALLER=0"
+FOR %%I IN ({{SORTED_INSTALLERS}}) DO (
+    SET "FOUND_INSTALLER=1"
+    ECHO.
+    ECHO Unpacking: %%~I
+    IF EXIST "%%~I" (
+        "%INNO%" -g -d "unpack" "%%~I"
+    ) ELSE (
+        ECHO File not found: %%~I
+    )
+)
+IF "%FOUND_INSTALLER%"=="0" (
+    ECHO No matching setup installers found in "%GAMEDIR%".
+)
+
+ECHO.
+ECHO Installation Complete.
+PAUSE
+GOTO :MENU
+
+:EXIT_SCRIPT
+popd
+EXIT /B 0

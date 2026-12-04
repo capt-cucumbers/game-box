@@ -1,0 +1,158 @@
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--color-base-content) 20%, transparent);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--color-base-content) 35%, transparent);
+}
+
+/* Drawer slide-up */
+.drawer-transition {
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Nested submenus styling */
+.dropdown-submenu {
+    display: none;
+    position: absolute;
+    top: 0;
+    z-index: 50;
+    left: 100%;
+    right: auto;
+    margin-left: 0.25rem;
+}
+
+/* Invisible pointer bridge spanning the gap between trigger row and flyout panel */
+.dropdown-submenu::after,
+.dropdown.submenu-right .dropdown-submenu::after {
+    content: "";
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    left: -0.875rem;
+    right: auto;
+    width: 0.875rem;
+    background: transparent;
+    pointer-events: auto;
+}
+
+/* Explicit left expansion */
+.dropdown.submenu-left .dropdown-submenu {
+    right: 100%;
+    left: auto;
+    margin-left: 0;
+    margin-right: 0.25rem;
+}
+
+.dropdown.submenu-left .dropdown-submenu::after {
+    left: auto;
+    right: -0.875rem;
+    width: 0.875rem;
+}
+
+/* Explicit right expansion */
+.dropdown.submenu-right .dropdown-submenu {
+    left: 100%;
+    right: auto;
+    margin-right: 0;
+    margin-left: 0.25rem;
+}
+
+/* Vertical alignment for upward-opening dropdowns */
+.dropdown.dropdown-top .dropdown-submenu {
+    top: auto;
+    bottom: 0;
+}
+
+/* Flip submenu arrow indicator when expanding to the left */
+.dropdown.submenu-left li.group > div > svg {
+    transform: rotate(180deg);
+}
+
+/* Keep parent trigger highlighted while its flyout submenu is open */
+.dropdown-content li.open > div {
+    background-color: var(--color-base-200);
+}
+
+/* Show submenu when active via JS hover-intent or click pin */
+.dropdown-content li.open > .dropdown-submenu {
+    display: block !important;
+}
+
+/* Unified dropdown & submenu sizing */
+.dropdown-content.menu,
+.dropdown-submenu {
+    width: max-content !important;
+    min-width: 14rem !important;
+    /* 224px */
+    max-width: 20rem !important;
+    /* 320px */
+}
+
+/* Selected game card highlight styling */
+div.game-select-item {
+    position: relative;
+}
+
+div.game-select-item.game-selected {
+    background-color: color-mix(in oklch, var(--color-base-content) 5%, transparent) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+div.game-select-item.game-selected::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-base-content) !important;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Selected game list row highlight styling */
+tr.game-select-item.game-selected td {
+    background-color: color-mix(in oklch, var(--color-base-content) 5%, transparent) !important;
+    box-shadow: inset 0 1px 0 var(--color-base-content), inset 0 -1px 0 var(--color-base-content) !important;
+}
+
+tr.game-select-item.game-selected td:first-child {
+    box-shadow: inset 0 1px 0 var(--color-base-content), inset 0 -1px 0 var(--color-base-content), inset 1px 0 0 var(--color-base-content) !important;
+}
+
+tr.game-select-item.game-selected td:last-child {
+    box-shadow: inset 0 1px 0 var(--color-base-content), inset 0 -1px 0 var(--color-base-content), inset -1px 0 0 var(--color-base-content) !important;
+}
+
+/* Keep placeholder text neutral even when overridden inputs/textareas use text-accent */
+input.input::placeholder,
+textarea.textarea::placeholder {
+    color: color-mix(in oklch, var(--color-base-content) 50%, transparent);
+    opacity: 1;
+}
+
+/* Defensive drawer height bounds even if utility stylesheets lag cache */
+#terminal-drawer {
+    height: min(20rem, 48vh);
+    max-height: 85vh;
+    overflow: hidden;
+}
+
+#terminal-drawer.jc-drawer-expanded {
+    height: min(65vh, calc(100vh - 5rem));
+}
+
+#job-console-root {
+    min-height: 0;
+    overflow: hidden;
+}

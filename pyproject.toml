@@ -1,0 +1,66 @@
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "game-box"
+version = "2.0.0"
+description = "A clean, modular game manager"
+readme = "README.md"
+package-mode = true
+packages = [{include = "game_box", from = "src"}]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.14"
+beautifulsoup4 = "4.15.0"
+curl-cffi = "0.15.0"
+fastapi = "0.139.0"
+jinja2 = "3.1.6"
+pillow = "12.2.0"
+python-dotenv = "1.2.2"
+requests = "2.34.2"
+sqlalchemy = "2.0.51"
+uvicorn = {version = "0.51.0", extras = ["standard"]}
+vdf = "3.4"
+pywebview = "6.2.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "9.1.1"
+pytest-asyncio = "1.4.0"
+ruff = "0.16.3"
+
+[tool.poetry.scripts]
+game-box = "game_box.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+pythonpath = ["src"]
+addopts = ["--import-mode=importlib"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+exclude = ["env", ".venv", "build", "dist", ".github", "src/game_box/sources/gog/gogrepoc"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RUF", "PERF"]
+ignore = ["B904", "SIM117"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["game_box"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+docstring-code-line-length = 120
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+include = ["src"]
