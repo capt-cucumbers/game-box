@@ -1,0 +1,73 @@
+# Configuration Template
+
+# --- Global Meta Policy ---
+[global]
+backfill_metadata = true
+backfill_media = true
+search_min_confidence = 0.88
+use_override_media = true
+
+
+# --- Game Manager Config ---
+[game.steam]
+steam_api_key = ""
+steam_id = ""
+steam_install_dir = "C:/Program Files (x86)/Steam"
+steam_libraryfolders_vdf_path = "C:/Program Files (x86)/Steam/steamapps/libraryfolders.vdf"
+
+[game.epic]
+legendary_dir = "./src/game_box/sources/epic/legendary"
+legendary_path = "./src/game_box/sources/epic/legendary/legendary.exe"
+legendary_config_dir = "./data/sources/epic/legendary"
+egl_manifest_dir = ""
+egl_launcher_data_path = ""
+
+[game.gog]
+gog_email = ""
+gog_password = ""
+gog_pass_path = "./data/sources/gog/gogrepoc/gog-pass"
+gogrepoc_dir = "./src/game_box/sources/gog/gogrepoc"
+gogrepoc_python_path = "./src/game_box/sources/gog/gogrepoc/env/Scripts/python.exe"
+gogrepoc_path = "./src/game_box/sources/gog/gogrepoc/gogrepoc.py"
+innoextract_path = "./tools/innoextract/innoextract.exe"
+
+[game.amazon]
+nile_dir = "./src/game_box/sources/amazon/nile"
+nile_path = "./src/game_box/sources/amazon/nile/nile.exe"
+nile_config_dir = "./data/sources/amazon"
+
+[game.xbox]
+token_cache_dir = "./data/sources/xbox"
+# client_id = ""
+market = "US"
+language = "en-us"
+
+
+# --- Meta Manager Config ---
+[meta.steam]
+enabled = true
+country = "US"
+language = "english"
+steamcmd_path = "C:/SteamCMD/steamcmd.exe"
+
+[meta.igdb]
+enabled = true
+igdb_client_id = ""
+igdb_client_secret = ""
+
+[meta.epic]
+enabled = true
+country = "US"
+locale = "en-US"
+
+[meta.gog]
+enabled = true
+locale = "en-US"
+
+[meta.amazon]
+enabled = true
+
+[meta.xbox]
+enabled = true
+market = "US"
+language = "en-us"

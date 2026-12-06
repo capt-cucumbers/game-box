@@ -1,0 +1,1 @@
+from game_box.modules.ignoresgenerator.module import IgnoresGeneratorModule as IgnoresGeneratorModule

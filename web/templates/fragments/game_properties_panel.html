@@ -1,0 +1,693 @@
+<!-- Game Properties Drawer Content Fragment -->
+{% macro field_header(label, field_key, original_val="", hint="") %}
+<div class="flex items-center justify-between gap-2 py-1">
+    <label class="text-[11px] font-semibold text-base-content/75 truncate">{{ label }}</label>
+    <div class="flex items-center gap-2 shrink-0">
+        {% if hint %}
+        <span class="text-[10px] text-base-content/45 font-normal">{{ hint }}</span>
+        {% endif %}
+        {% if field_key in game.active_overrides %}
+        <span class="text-[10px] font-mono font-semibold text-accent cursor-help"
+              title="Default: {{ original_val or 'None' }}">[override]</span>
+        {% elif game.field_sources.get(field_key) %}
+        <span class="text-[10px] font-mono text-base-content/50"
+              title="Source: {{ game.field_sources.get(field_key) }}">[{{ game.field_sources.get(field_key) }}]</span>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{% macro dir_display_field(label, dir_path, source_id, game_id, target, show_label=true) %}
+<div>
+    {% if show_label and label %}
+    <label class="block py-1 text-[11px] font-semibold text-base-content/75">{{ label }}</label>
+    {% endif %}
+    {% if dir_path %}
+    <div class="flex items-center gap-1.5">
+        <div class="flex items-center h-8 flex-1 min-w-0 rounded-lg bg-base-200/50 px-3 text-xs text-base-content/60 font-mono select-all truncate" title="{{ dir_path }}">
+            {{ dir_path }}
+        </div>
+        <button type="button"
+                data-source-id="{{ source_id }}"
+                data-game-id="{{ game_id }}"
+                data-dir-target="{{ target }}"
+                onclick="openGameDirectory(this.dataset.sourceId, this.dataset.gameId, this.dataset.dirTarget)"
+                title="Open {{ label }} in file explorer"
+                class="btn btn-xs btn-ghost h-8 px-2 border border-base-300 text-[10px] font-semibold text-base-content/75 hover:text-base-content shrink-0">
+            Open
+        </button>
+    </div>
+    {% else %}
+    <div class="flex items-center h-8 w-full rounded-lg bg-base-200/40 px-3 text-xs text-base-content/40 italic font-mono select-none">
+        None
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro priority_source_card(title, list_id, input_name, items, default_order, is_overridden, game_id) %}
+<div class="rounded-xl border {% if is_overridden %}border-accent/60{% else %}border-base-200{% endif %} bg-base-200/30 p-3.5 space-y-2.5">
+    <div class="border-b border-base-200 pb-2">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-base-content/80 flex items-center gap-1.5">
+                {{ title }}
+            </span>
+        </div>
+        {% if is_overridden and default_order %}
+        <div class="mt-0.5 text-[10px] text-base-content/50 font-mono truncate" title="Default: {{ default_order | join(' -> ') }}">
+            Default: {{ default_order | join(' → ') }}
+        </div>
+        {% endif %}
+    </div>
+    <div id="{{ list_id }}" data-priority-list="{{ input_name }}" class="space-y-1.5">
+        {% for item in items %}
+        {% set row_overridden = is_overridden or item.is_overridden %}
+        <div data-priority-row
+             class="flex items-center gap-2 rounded-lg border {% if row_overridden %}border-accent/60{% else %}border-base-200{% endif %} bg-base-100/70 px-2.5 py-1.5 transition-colors cursor-grab active:cursor-grabbing select-none touch-none">
+            <input type="hidden" name="{{ input_name }}" value="{{ item.provider }}" />
+            <span data-drag-handle class="text-base-content/40 hover:text-base-content/80 select-none text-xs leading-none px-0.5">&#x22EE;&#x22EE;</span>
+            <span data-priority-rank class="w-4 text-center text-[10px] font-mono text-base-content/50">{{ loop.index }}</span>
+            <div class="w-28 flex-shrink-0 flex items-center gap-1 min-w-0">
+                <span class="text-[11px] font-mono font-semibold uppercase text-base-content/80 truncate">{{ item.provider }}</span>
+                {% if item.is_native %}
+                <span class="badge badge-ghost badge-xs text-[9px] uppercase">native</span>
+                {% endif %}
+            </div>
+            {% if item.is_native %}
+            <input type="text"
+                   value="{{ item.value or game_id }}"
+                   readonly
+                   class="input input-xs input-bordered flex-1 text-xs font-mono bg-base-200/60 cursor-default {% if row_overridden %}border-accent/60 focus:border-accent text-accent{% else %}text-base-content/60{% endif %}" />
+            {% else %}
+            <input type="text"
+                   name="link_{{ item.provider }}"
+                   data-provider-link="{{ item.provider }}"
+                   value="{{ item.value }}"
+                   placeholder="{% if item.default_value %}Default: {{ item.default_value }}{% else %}{{ item.provider }} ID...{% endif %}"
+                   class="input input-xs input-bordered flex-1 text-xs font-mono cursor-text {% if row_overridden %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+            {% endif %}
+            {% if item.search_url %}
+            <a href="{{ item.search_url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               title="Search {{ item.label }} on website"
+               aria-label="Search {{ item.label }}"
+               class="btn btn-xs btn-ghost px-1.5 text-base-content/60 hover:text-primary shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endmacro %}
+
+<div class="flex h-full flex-col bg-base-100 overflow-hidden select-none">
+
+    <!-- ── FROZEN TOP TITLE BAR: Game Name, Game ID, Global ID, Version & Close ── -->
+    <div class="flex-shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-base-200 bg-base-100 z-20">
+        <div class="min-w-0 flex-1 pr-3">
+            <h2 class="text-sm font-bold leading-snug text-base-content truncate" title="{{ game.game_name }}">
+                {{ game.game_name }}
+            </h2>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-base-content/60 font-mono">
+                <span>Game ID: <span class="font-semibold text-base-content/85 font-sans select-all">{{ game.game_id }}</span></span>
+                {% if game.game_version %}
+                <span>•</span>
+                <span>Version: <span class="font-semibold text-base-content/85 font-sans">{{ game.game_version }}</span></span>
+                {% endif %}
+                {% if game.install_size_label %}
+                <span>•</span>
+                <span>Size: <span class="font-semibold text-base-content/85 font-sans">{{ game.install_size_label }}</span></span>
+                {% endif %}
+            </div>
+            {% if game.global_id %}
+            <div class="mt-0.5 text-[10px] text-base-content/50 font-mono truncate" title="Global ID: {{ game.global_id }}">
+                Global ID: <span class="text-base-content/75 select-all">{{ game.global_id }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sticky Close 'X' Button at Top Right -->
+        <button type="button"
+            class="btn btn-sm btn-circle btn-ghost text-base-content/70 hover:text-base-content hover:bg-base-200 transition-all duration-150 shrink-0"
+            onclick="closePropertiesDrawer()"
+            aria-label="Close drawer"
+            title="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Unified Form: submits inputs across all tabs together -->
+    <form id="game-properties-form"
+          hx-post="/ui/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/override"
+          hx-target="#game-properties-content"
+          hx-swap="innerHTML"
+          novalidate
+          class="flex flex-1 flex-col overflow-hidden">
+
+        <!-- Scrollable Body -->
+        <div class="flex-1 space-y-3.5 p-4 text-xs overflow-y-auto">
+
+            <!-- Hero Banner Container -->
+            <div class="relative bg-base-300 h-40 w-full rounded-xl overflow-hidden border border-base-200 shadow-sm">
+                <img src="{{ game.hero_url }}" alt=""
+                    class="absolute inset-0 h-full w-full object-cover object-center transition-all duration-300"
+                    onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='{{ game.cover_url }}'; } else { this.style.display='none'; }" />
+
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/50 pointer-events-none"></div>
+
+                <!-- Status Badges inside hero -->
+                <div class="relative z-10 flex flex-wrap items-center gap-1.5 p-3">
+                    <span class="badge badge-sm badge-neutral font-bold uppercase tracking-wider text-[10px] bg-black/70 text-white border-0 shadow">
+                        {{ game.source_name }}
+                    </span>
+                    {% if game.platform_name %}
+                    <span class="badge badge-sm badge-neutral font-bold uppercase tracking-wider text-[10px] bg-black/70 text-white/85 border-0 shadow">
+                        {{ game.platform_name }}
+                    </span>
+                    {% endif %}
+                    {% if game.is_ignored %}
+                    <span class="badge badge-sm badge-neutral bg-base-300 text-base-content/70 font-bold uppercase tracking-wider text-[10px] border-0">
+                        Ignored
+                    </span>
+                    {% elif game.is_installed %}
+                    <span class="badge badge-sm badge-success font-bold uppercase tracking-wider text-[10px] border-0 shadow">
+                        Installed
+                    </span>
+                    {% else %}
+                    <span class="badge badge-sm badge-neutral bg-black/70 text-white/80 font-bold uppercase tracking-wider text-[10px] border-0">
+                        Uninstalled
+                    </span>
+                    {% endif %}
+                    {% if game.has_overrides %}
+                    <span class="badge badge-sm badge-accent font-bold uppercase tracking-wider text-[10px] border-0 shadow">
+                        Has Override
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Cover Artwork on top of Hero (bottom-left) -->
+                <div class="absolute bottom-3 left-3 z-20">
+                    <div class="aspect-[2/3] w-20 overflow-hidden rounded-lg shadow-2xl border-2 border-base-100 bg-base-200">
+                        <img src="{{ game.cover_url }}" alt="{{ game.game_name }}" class="h-full w-full object-cover"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                        <div class="hidden h-full w-full items-center justify-center bg-base-300 text-center p-1 text-[9px] text-base-content/40">
+                            No Cover
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Tabs -->
+            <div role="tablist"
+                 class="grid {% if game.has_any_meta %}grid-cols-3{% else %}grid-cols-2{% endif %} gap-1 rounded-xl border border-base-200 bg-base-200/60 p-1">
+                <button type="button"
+                        role="tab"
+                        aria-selected="true"
+                        data-tab-btn="details"
+                        onclick="switchDrawerTab('details')"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-bold bg-base-100 text-primary shadow-sm transition-all cursor-pointer">
+                    Game Details
+                </button>
+                {% if game.has_any_meta %}
+                <button type="button"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab-btn="meta_sources"
+                        onclick="switchDrawerTab('meta_sources')"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-base-content/65 hover:text-base-content transition-all cursor-pointer">
+                    Meta Sources
+                </button>
+                {% endif %}
+                <button type="button"
+                        role="tab"
+                        aria-selected="false"
+                        data-tab-btn="launch"
+                        onclick="switchDrawerTab('launch')"
+                        class="rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-base-content/65 hover:text-base-content transition-all cursor-pointer">
+                    Launch Options
+                </button>
+            </div>
+
+            <!-- ── TAB 1: GAME / META DETAILS ── -->
+            <div data-tab-panel="details" class="space-y-3.5">
+                <!-- Game ID (Native, Read-Only) & Game Name (Top-Level Game Field) -->
+                <div class="rounded-xl border border-base-200 bg-base-200/30 p-3.5 space-y-2.5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 pb-1">
+                            <label class="text-[11px] font-semibold text-base-content/75 flex items-center gap-1.5">
+                                Game ID
+                                <span class="badge badge-ghost badge-xs text-[9px] uppercase">native</span>
+                                <span class="text-[10px] font-mono text-base-content/50">[{{ game.source_id }}]</span>
+                            </label>
+                        </div>
+                        <input type="text"
+                               value="{{ game.game_id }}"
+                               readonly
+                               class="input input-sm input-bordered w-full text-xs font-mono bg-base-200/60 text-base-content/60 cursor-default select-all" />
+                    </div>
+                    <div>
+                        {{ field_header("Game Name", "game_name", game.original_game_name) }}
+                        <input type="text" name="game_name"
+                               value="{{ game.game_name }}"
+                               placeholder="{{ game.original_game_name or 'Game Name' }}"
+                               class="input input-sm input-bordered w-full text-xs font-medium {% if 'game_name' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Metadata Details -->
+                <div class="rounded-xl border border-base-200 bg-base-200/30 p-3.5 space-y-2.5">
+                    <div class="border-b border-base-200 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-base-content/80">Metadata Details</span>
+                    </div>
+
+                    {{ dir_display_field("Metadata Directory", game.metadata_dir, game.source_id, game.game_id, "metadata", show_label=false) }}
+
+                <!-- Developers & Publishers -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Developers", "developers", game.original_developers, hint="Semicolon-separated") }}
+                        <input type="text" name="developers"
+                               value="{{ game.developers }}"
+                               placeholder="{{ game.original_developers or 'Developer(s)' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'developers' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Publishers", "publishers", game.original_publishers, hint="Semicolon-separated") }}
+                        <input type="text" name="publishers"
+                               value="{{ game.publishers }}"
+                               placeholder="{{ game.original_publishers or 'Publisher(s)' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'publishers' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Release Date & Release Type -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Release Date", "release_date", game.original_release_date) }}
+                        <input type="text" name="release_date"
+                               value="{{ game.release_date }}"
+                               placeholder="{{ game.original_release_date or 'YYYY-MM-DD' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'release_date' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Release Type", "release_type", game.original_release_type) }}
+                        <input type="text" name="release_type"
+                               value="{{ game.release_type }}"
+                               placeholder="{{ game.original_release_type or 'e.g. Released, Early Access' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'release_type' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Series & Age Ratings -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Series", "series", game.original_series, hint="Semicolon-separated") }}
+                        <input type="text" name="series"
+                               value="{{ game.series }}"
+                               placeholder="{{ game.original_series or 'e.g. Half-Life' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'series' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Age Ratings", "age_ratings", game.original_age_ratings, hint="Semicolon-separated") }}
+                        <input type="text" name="age_ratings"
+                               value="{{ game.age_ratings }}"
+                               placeholder="{{ game.original_age_ratings or 'e.g. ESRB M; PEGI 18' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'age_ratings' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Regions & Max Players -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Regions", "regions", game.original_regions, hint="Semicolon-separated") }}
+                        <input type="text" name="regions"
+                               value="{{ game.regions }}"
+                               placeholder="{{ game.original_regions or 'e.g. World; North America' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'regions' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Max Players", "max_players", game.original_max_players) }}
+                        <input type="number" min="1" step="1" name="max_players"
+                               value="{{ game.max_players }}"
+                               placeholder="{{ game.original_max_players or 'e.g. 1' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'max_players' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Critic Score & Community Score -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Critic Score", "critic_score", game.original_critic_score, hint="0-100") }}
+                        <input type="number" min="0" max="100" step="1" name="critic_score"
+                               value="{{ game.critic_score }}"
+                               placeholder="{{ game.original_critic_score or 'e.g. 88' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'critic_score' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Community Score", "community_score", game.original_community_score, hint="0-100") }}
+                        <input type="number" min="0" max="100" step="1" name="community_score"
+                               value="{{ game.community_score }}"
+                               placeholder="{{ game.original_community_score or 'e.g. 92' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'community_score' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Genres -->
+                <div>
+                    {{ field_header("Genres", "genres", game.original_genres, hint="Semicolon-separated") }}
+                    <input type="text" name="genres"
+                           value="{{ game.genres }}"
+                           placeholder="{{ game.original_genres or 'e.g. Action; RPG; Shooter' }}"
+                           class="input input-sm input-bordered w-full text-xs {% if 'genres' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Play Modes -->
+                <div>
+                    {{ field_header("Play Modes", "play_modes", game.original_play_modes, hint="Semicolon-separated") }}
+                    <input type="text" name="play_modes"
+                           value="{{ game.play_modes }}"
+                           placeholder="{{ game.original_play_modes or 'e.g. Single-player; Multi-player; Co-op' }}"
+                           class="input input-sm input-bordered w-full text-xs {% if 'play_modes' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Features -->
+                <div>
+                    {{ field_header("Features", "features", game.original_features, hint="Semicolon-separated") }}
+                    <input type="text" name="features"
+                           value="{{ game.features }}"
+                           placeholder="{{ game.original_features or 'e.g. Full controller support; Cloud Saves' }}"
+                           class="input input-sm input-bordered w-full text-xs {% if 'features' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Tags -->
+                <div>
+                    {{ field_header("Tags", "tags", game.original_tags, hint="Semicolon-separated") }}
+                    <input type="text" name="tags"
+                           value="{{ game.tags }}"
+                           placeholder="{{ game.original_tags or 'e.g. Roguelike; Fantasy; Isometric' }}"
+                           class="input input-sm input-bordered w-full text-xs {% if 'tags' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Video & Official Website URLs -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        {{ field_header("Video URL", "video_url", game.original_video_url) }}
+                        <input type="url" name="video_url"
+                               value="{{ game.video_url }}"
+                               placeholder="{{ game.original_video_url or 'https://...' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'video_url' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    <div>
+                        {{ field_header("Official Website", "web_link_official_website", game.original_web_link_official_website) }}
+                        <input type="url" name="web_link_official_website"
+                               value="{{ game.web_link_official_website }}"
+                               placeholder="{{ game.original_web_link_official_website or 'https://...' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if 'web_link_official_website' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                </div>
+
+                <!-- Wikipedia URL -->
+                <div>
+                    {{ field_header("Wikipedia URL", "web_link_wikipedia", game.original_web_link_wikipedia) }}
+                    <input type="url" name="web_link_wikipedia"
+                           value="{{ game.web_link_wikipedia }}"
+                           placeholder="{{ game.original_web_link_wikipedia or 'https://en.wikipedia.org/...' }}"
+                           class="input input-sm input-bordered w-full text-xs {% if 'web_link_wikipedia' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Additional Editable Web Links -->
+                <div id="drawer-extra-web-links" class="space-y-2.5 {% if not game.extra_web_link_fields %}hidden{% endif %}">
+                    {% for wl_item in game.extra_web_link_fields %}
+                    <div>
+                        {{ field_header(wl_item.label, wl_item.field_key, wl_item.original) }}
+                        <input type="url" name="{{ wl_item.field_key }}"
+                               value="{{ wl_item.value }}"
+                               placeholder="{{ wl_item.original or 'https://...' }}"
+                               class="input input-sm input-bordered w-full text-xs {% if wl_item.field_key in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if game.available_web_link_choices %}
+                <div class="flex items-center gap-2 pt-0.5">
+                    <select id="drawer-add-web-link-select"
+                            aria-label="Add web link type"
+                            class="select input-sm input-bordered flex-1 h-8 text-xs font-medium bg-base-100">
+                        <option value="">+ Add Web Link (Community Wiki, Steam, Discord...)</option>
+                        {% for choice in game.available_web_link_choices %}
+                        <option value="web_link_{{ choice.key }}" data-key="{{ choice.key }}" data-label="{{ choice.label }}">{{ choice.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button"
+                            onclick="addDrawerWebLinkField()"
+                            class="btn btn-xs btn-ghost h-8 px-2.5 border border-base-300 text-[11px] font-semibold text-base-content/75 hover:text-base-content shrink-0">
+                        Add
+                    </button>
+                </div>
+                {% endif %}
+
+                {% if game.web_links %}
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    {% for wl in game.web_links %}
+                    <a href="{{ wl.url }}" target="_blank" rel="noopener noreferrer"
+                       class="badge badge-outline badge-xs text-[10px] hover:badge-primary">{{ wl.label }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                    <!-- Description -->
+                    <div>
+                        {{ field_header("Description", "description", game.original_description) }}
+                        <textarea name="description" rows="4"
+                                  placeholder="Game description / synopsis..."
+                                  class="textarea textarea-sm textarea-bordered w-full text-xs leading-relaxed {% if 'description' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}">{{ game.description }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Media Paths -->
+                <div class="rounded-xl border border-base-200 bg-base-200/30 p-3.5 space-y-2.5">
+                    <div class="border-b border-base-200 pb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-base-content/80">Media Paths</span>
+                    </div>
+
+                    {{ dir_display_field("Media Directory", game.media_dir, game.source_id, game.game_id, "media", show_label=false) }}
+
+                    <!-- Images -->
+                    <div class="pt-1 border-t border-base-200/70 space-y-2">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-base-content/55">Images</div>
+                        {% for item in game.media_image_fields %}
+                        <div>
+                            {{ field_header(item.label, item.field_key, item.original) }}
+                            <input type="text" name="{{ item.field_key }}"
+                                   value="{{ item.value }}"
+                                   placeholder="{{ item.original or './Images/processed/' ~ item.slot ~ '.png' }}"
+                                   class="input input-sm input-bordered w-full text-xs font-mono {% if item.field_key in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Video, Manual & Music -->
+                    <div class="pt-1 border-t border-base-200/70 space-y-2">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-base-content/55">Video, Manual &amp; Music</div>
+                        {% for item in game.media_video_fields %}
+                        <div>
+                            {{ field_header(item.label, item.field_key, item.original) }}
+                            <input type="text" name="{{ item.field_key }}"
+                                   value="{{ item.value }}"
+                                   placeholder="{{ item.original or './Videos/' ~ item.slot ~ '.mp4' }}"
+                                   class="input input-sm input-bordered w-full text-xs font-mono {% if item.field_key in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                        </div>
+                        {% endfor %}
+                        <div class="grid grid-cols-1 gap-2">
+                            <div>
+                                {{ field_header("Manual Path", "media_manual_path", game.original_media_manual_path) }}
+                                <input type="text" name="media_manual_path"
+                                       value="{{ game.media_manual_path }}"
+                                       placeholder="{{ game.original_media_manual_path or './Manuals/manual.pdf' }}"
+                                       class="input input-sm input-bordered w-full text-xs font-mono {% if 'media_manual_path' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                            </div>
+                            <div>
+                                {{ field_header("Music Path", "media_music_path", game.original_media_music_path) }}
+                                <input type="text" name="media_music_path"
+                                       value="{{ game.media_music_path }}"
+                                       placeholder="{{ game.original_media_music_path or './Music/theme.mp3' }}"
+                                       class="input input-sm input-bordered w-full text-xs font-mono {% if 'media_music_path' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TAB 2: META SOURCES ── -->
+            {% if game.has_any_meta %}
+            <div data-tab-panel="meta_sources" class="hidden space-y-3.5">
+                {% if game.has_metadata and game.metadata_priority_items %}
+                {{ priority_source_card(
+                    "Metadata Source Priority",
+                    "metadata-priority-list",
+                    "metadata_priority",
+                    game.metadata_priority_items,
+                    game.metadata_default_order,
+                    game.metadata_priority_overridden,
+                    game.game_id
+                ) }}
+                {% endif %}
+
+                {% if game.has_media and game.media_priority_items %}
+                {{ priority_source_card(
+                    "Media Source Priority",
+                    "media-priority-list",
+                    "media_priority",
+                    game.media_priority_items,
+                    game.media_default_order,
+                    game.media_priority_overridden,
+                    game.game_id
+                ) }}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- ── TAB 3: LAUNCH OPTIONS ── -->
+            <div data-tab-panel="launch" class="hidden rounded-xl border border-base-200 bg-base-200/30 p-3.5 space-y-3">
+                <!-- Game Folder -->
+                <div>
+                    <label class="block py-1 text-[11px] font-semibold text-base-content/75">Game Folder</label>
+                    {% if game.game_folder %}
+                    <div class="flex items-center h-8 w-full rounded-lg bg-base-200/50 px-3 text-xs text-base-content/60 font-mono select-all truncate" title="{{ game.game_folder }}">
+                        {{ game.game_folder }}
+                    </div>
+                    {% else %}
+                    <div class="flex items-center h-8 w-full rounded-lg bg-base-200/40 px-3 text-xs text-base-content/40 italic font-mono select-none">
+                        None
+                    </div>
+                    {% endif %}
+                </div>
+
+                {{ dir_display_field("Game Directory", game.game_dir, game.source_id, game.game_id, "game") }}
+
+                <!-- Launch Executable Path -->
+                <div>
+                    {{ field_header("Launch Executable", "application_path", game.original_application_path) }}
+                    <input type="text" name="application_path"
+                           value="{{ game.application_path }}"
+                           placeholder="{{ game.original_application_path or 'e.g. Binaries/Win64/Game.exe' }}"
+                           class="input input-sm input-bordered w-full text-xs font-mono {% if 'application_path' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Launch Arguments -->
+                <div>
+                    {{ field_header("Launch Arguments", "application_arguments", game.original_application_arguments) }}
+                    <input type="text" name="application_arguments"
+                           value="{{ game.application_arguments }}"
+                           placeholder="{{ game.original_application_arguments or 'e.g. -dx12' }}"
+                           class="input input-sm input-bordered w-full text-xs font-mono {% if 'application_arguments' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Config Executable Path -->
+                <div>
+                    {{ field_header("Config Executable", "config_app_path", game.original_config_app_path) }}
+                    <input type="text" name="config_app_path"
+                           value="{{ game.config_app_path }}"
+                           placeholder="{{ game.original_config_app_path or 'e.g. !config.bat' }}"
+                           class="input input-sm input-bordered w-full text-xs font-mono {% if 'config_app_path' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Config Arguments -->
+                <div>
+                    {{ field_header("Config Arguments", "config_app_arguments", game.original_config_app_arguments) }}
+                    <input type="text" name="config_app_arguments"
+                           value="{{ game.config_app_arguments }}"
+                           placeholder="{{ game.original_config_app_arguments or 'Optional config args' }}"
+                           class="input input-sm input-bordered w-full text-xs font-mono {% if 'config_app_arguments' in game.active_overrides %}border-accent/60 focus:border-accent text-accent{% endif %}" />
+                </div>
+
+                <!-- Pre-Launch Hooks -->
+                <div>
+                    <label class="block py-1 text-[11px] font-semibold text-base-content/75">Pre-Launch Hooks</label>
+                    {% if game.pre_apps %}
+                    <div class="space-y-1">
+                        {% for app in game.pre_apps %}
+                        <div class="flex items-center justify-between h-8 w-full rounded-lg bg-base-200/50 px-3 text-xs select-all">
+                            <span class="font-medium text-base-content/85 truncate">{{ app.app_name or app.name or "Hook" }}</span>
+                            <span class="font-mono text-[11px] text-base-content/50 truncate max-w-[240px]" title="{% if app.app_path or app.application_path %}{{ app.app_path or app.application_path }} {{ app.app_arguments or app.application_arguments or '' }}{% endif %}">
+                                {% if app.app_arguments or app.application_arguments %}
+                                {{ app.app_arguments or app.application_arguments }}
+                                {% elif app.app_path or app.application_path %}
+                                {{ (app.app_path or app.application_path).split('\\')[-1].split('/')[-1] }}
+                                {% else %}
+                                Active
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="flex items-center h-8 w-full rounded-lg bg-base-200/40 px-3 text-xs text-base-content/40 italic font-mono select-none">
+                        None
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Post-Launch Hooks -->
+                <div>
+                    <label class="block py-1 text-[11px] font-semibold text-base-content/75">Post-Launch Hooks</label>
+                    {% if game.post_apps %}
+                    <div class="space-y-1">
+                        {% for app in game.post_apps %}
+                        <div class="flex items-center justify-between h-8 w-full rounded-lg bg-base-200/50 px-3 text-xs select-all">
+                            <span class="font-medium text-base-content/85 truncate">{{ app.app_name or app.name or "Hook" }}</span>
+                            <span class="font-mono text-[11px] text-base-content/50 truncate max-w-[240px]" title="{% if app.app_path or app.application_path %}{{ app.app_path or app.application_path }} {{ app.app_arguments or app.application_arguments or '' }}{% endif %}">
+                                {% if app.app_arguments or app.application_arguments %}
+                                {{ app.app_arguments or app.application_arguments }}
+                                {% elif app.app_path or app.application_path %}
+                                {{ (app.app_path or app.application_path).split('\\')[-1].split('/')[-1] }}
+                                {% else %}
+                                Active
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="flex items-center h-8 w-full rounded-lg bg-base-200/40 px-3 text-xs text-base-content/40 italic font-mono select-none">
+                        None
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FROZEN FOOTER ACTION BAR -->
+        <div class="flex-shrink-0 bg-base-100 border-t border-base-200 px-4 py-3 flex items-center justify-between gap-2 shadow-lg">
+            <!-- Reset Overrides (Left) -->
+            {% if game.has_overrides %}
+            <button type="button"
+                    hx-post="/ui/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/override/remove"
+                    hx-target="#game-properties-content"
+                    hx-swap="innerHTML"
+                    hx-confirm="Reset overrides for {{ game.game_name }} to defaults?"
+                    class="btn btn-sm btn-ghost text-error hover:bg-error/10">
+                Reset Overrides
+            </button>
+            {% else %}
+            <div></div>
+            {% endif %}
+
+            <!-- Right action: Save Details -->
+            <button id="drawer-update-btn"
+                    type="submit"
+                    disabled
+                    class="btn btn-sm btn-primary px-4 btn-disabled opacity-50 cursor-not-allowed">
+                Update Details
+            </button>
+        </div>
+
+    </form>
+</div>
