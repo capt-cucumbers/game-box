@@ -1,0 +1,15 @@
+<div id="source-filters" class="flex flex-wrap items-center gap-2" {% if is_oob %}hx-swap-oob="true" {% endif %}>
+    <span class="text-base-content/50 mr-1 text-xs font-bold tracking-widest uppercase">Sources</span>
+    <a href="/?q={{ query | urlencode }}&view={{ view | urlencode }}&status={{ active_status | urlencode }}&sort={{ sort | urlencode }}"
+        onclick="setFilter('source_id', ''); return false;"
+        class="btn btn-xs rounded-lg px-3 transition-all duration-150 {% if not active_source_id %}btn-primary{% else %}btn-ghost hover:bg-base-300{% endif %}">
+        All
+    </a>
+    {% for src in sources %}
+    <a href="/?source_id={{ src.source_id | urlencode }}&q={{ query | urlencode }}&view={{ view | urlencode }}&status={{ active_status | urlencode }}&sort={{ sort | urlencode }}"
+        onclick="setFilter('source_id', '{{ src.source_id }}'); return false;"
+        class="btn btn-xs rounded-lg px-3 transition-all duration-150 {% if active_source_id == src.source_id %}btn-primary{% else %}btn-ghost hover:bg-base-300{% endif %}">
+        {{ src.source_name }}
+    </a>
+    {% endfor %}
+</div>

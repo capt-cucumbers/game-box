@@ -1,0 +1,14 @@
+{% include "fragments/game_grid.html" %}
+
+{% if page == 1 %}
+{% set is_oob = true %}
+<div id="startup-sync-state" data-startup-sync-job="{{ startup_sync_job_id or '' }}" class="hidden" hx-swap-oob="true"></div>
+{% include "components/source_filters.html" %}
+{% include "components/library_stats.html" %}
+{% include "components/status_dropdown.html" %}
+{% set dropdown_title = active_source_name ~ " Operations" if active_source_name else "Global Operations" %}
+{% include "components/operations_dropdown.html" %}
+{% include "components/ignored_toggle.html" %}
+{% include "components/sort_dropdown.html" %}
+{% include "components/view_toggle.html" %}
+{% endif %}

@@ -1,0 +1,153 @@
+# Source Registry Template
+
+# --- Global Registration ---
+[global]
+global_modules = [
+    "ignoresgenerator",
+    # Optional external-app modules (also enable in modules.toml):
+    # "launchboxupdater",
+    # "playniteupdater",
+    # "nonsteamupdater",
+]
+
+
+# --- Source Registration ---
+[source.steam]
+enabled = true
+auto_sync = true
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "steam"
+source_name = "Steam"
+game_manager = "steam"
+metadata_managers = ["steam", "igdb"]
+media_managers = ["steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "backuphandler"]
+catalog_path = "./data/sources/steam/catalog.json"
+manifest_path = "./data/sources/steam/manifest.json"
+ignores_path = "./ignores/steam.json"
+overrides_path = "./overrides/steam.json"
+metadata_root_dir = "./metadata/steam"
+media_root_dir = "./media/steam"
+default_game_root_dir = "C:/Program Files (x86)/Steam/steamapps/common"
+
+[source.epic]
+enabled = true
+auto_sync = true
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "epic"
+source_name = "Epic Games"
+game_manager = "epic"
+metadata_managers = ["epic", "steam", "igdb"]
+media_managers = ["epic", "steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/epic/catalog.json"
+manifest_path = "./data/sources/epic/manifest.json"
+ignores_path = "./ignores/epic.json"
+overrides_path = "./overrides/epic.json"
+metadata_root_dir = "./metadata/epic"
+media_root_dir = "./media/epic"
+default_game_root_dir = "./games/epic"
+game_root_dirs = ["./games/epic"]
+
+[source.gog]
+enabled = true
+auto_sync = true
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "gog"
+source_name = "GOG.com"
+game_manager = "gog"
+metadata_managers = ["gog", "steam", "igdb"]
+media_managers = ["gog", "steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/gog/catalog.json"
+manifest_path = "./data/sources/gog/manifest.json"
+ignores_path = "./ignores/gog.json"
+overrides_path = "./overrides/gog.json"
+metadata_root_dir = "./metadata/gog"
+media_root_dir = "./media/gog"
+default_game_root_dir = "./games/gog"
+game_root_dirs = ["./games/gog"]
+
+[source.amazon]
+enabled = true
+auto_sync = true
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "amazon"
+source_name = "Amazon Games"
+game_manager = "amazon"
+metadata_managers = ["amazon", "steam", "igdb"]
+media_managers = ["amazon", "steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/amazon/catalog.json"
+manifest_path = "./data/sources/amazon/manifest.json"
+ignores_path = "./ignores/amazon.json"
+overrides_path = "./overrides/amazon.json"
+metadata_root_dir = "./metadata/amazon"
+media_root_dir = "./media/amazon"
+default_game_root_dir = "./games/amazon"
+game_root_dirs = ["./games/amazon"]
+
+[source.xbox]
+enabled = true
+auto_sync = false
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "xbox"
+source_name = "Xbox"
+game_manager = "xbox"
+metadata_managers = ["xbox", "igdb", "steam"]
+media_managers = ["xbox", "igdb", "steam"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/xbox/catalog.json"
+manifest_path = "./data/sources/xbox/manifest.json"
+ignores_path = "./ignores/xbox.json"
+overrides_path = "./overrides/xbox.json"
+metadata_root_dir = "./metadata/xbox"
+media_root_dir = "./media/xbox"
+default_game_root_dir = "C:/XboxGames"
+game_root_dirs = ["C:/XboxGames"]
+
+# --- Built-In Custom / Folder Sources (Disabled by Default) ---
+[source.local]
+enabled = false
+auto_sync = false
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "local"
+source_name = "Local"
+game_manager = "local"
+metadata_managers = ["steam", "igdb"]
+media_managers = ["steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/local/catalog.json"
+manifest_path = "./data/sources/local/manifest.json"
+ignores_path = "./ignores/local.json"
+overrides_path = "./overrides/local.json"
+metadata_root_dir = "./metadata/local"
+media_root_dir = "./media/local"
+game_root_dirs = ["./games/local"]
+
+[source.depot]
+enabled = false
+auto_sync = false
+platform_id = "windows"
+platform_name = "Windows"
+source_id = "depot"
+source_name = "Depot"
+game_manager = "depot"
+metadata_managers = ["steam", "igdb"]
+media_managers = ["steam", "igdb"]
+source_modules = [] # e.g. ["launchboxupdater", "playniteupdater", "nonsteamupdater", "backuphandler"]
+catalog_path = "./data/sources/depot/catalog.json"
+manifest_path = "./data/sources/depot/manifest.json"
+ignores_path = "./ignores/depot.json"
+overrides_path = "./overrides/depot.json"
+metadata_root_dir = "./metadata/depot"
+media_root_dir = "./media/depot"
+source_root_dirs = ["./depot"]
+default_game_root_dir = "./games/depot"
+game_root_dirs = ["./games/depot"]

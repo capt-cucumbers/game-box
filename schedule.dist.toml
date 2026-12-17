@@ -1,0 +1,71 @@
+# Schedule Template
+
+# --- Global Schedule Config ---
+[global]
+enabled = true
+tick_seconds = 60
+startup_delay_seconds = 15
+skip_when_busy = true
+max_catch_up_per_tick = 1
+
+# --- Source Library Sync ---
+[task.source_sync]
+enabled = true
+operation = "sync"
+sources = []
+exclude_sources = ["xbox"]
+run_on_startup = true
+every = "6h"
+min_interval = "2h"
+catch_up = true
+
+# --- Daily Meta Backfill ---
+[task.meta_backfill]
+enabled = true
+operation = "meta"
+sources = []
+exclude_sources = []
+every = "24h"
+at = "04:00"
+catch_up = true
+
+# --- Daily Duplicate Ignores Report ---
+[task.ignores_refresh]
+enabled = true
+operation = "module"
+module = "ignoresgenerator"
+every = "24h"
+catch_up = true
+
+# --- Optional: Weekly Integrity Verification (Disk-Heavy) ---
+[task.weekly_verify]
+enabled = false
+operation = "verify"
+sources = []
+exclude_sources = []
+every = "7d"
+days = ["sun"]
+at = "05:00"
+catch_up = false
+
+# --- Optional: External Launcher Syncs ---
+# [task.launchbox_sync]
+# enabled = false
+# operation = "module"
+# module = "launchboxupdater"
+# every = "24h"
+# catch_up = true
+#
+# [task.playnite_sync]
+# enabled = false
+# operation = "module"
+# module = "playniteupdater"
+# every = "24h"
+# catch_up = true
+#
+# [task.nonsteam_sync]
+# enabled = false
+# operation = "module"
+# module = "nonsteamupdater"
+# every = "24h"
+# catch_up = true

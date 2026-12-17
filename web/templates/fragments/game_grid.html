@@ -1,0 +1,398 @@
+{% macro game_actions_menu(game, dropdown_class="dropdown-end dropdown-bottom", icon_class="h-4 w-4", stroke_width="2") %}
+<details class="dropdown {{ dropdown_class }}">
+    <summary
+        class="btn btn-xs btn-ghost btn-circle cursor-pointer list-none transition-all duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" class="{{ icon_class }}" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="{{ stroke_width }}">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01" />
+        </svg>
+    </summary>
+    <ul
+        class="dropdown-content menu bg-base-100 border-base-300 z-[50] mt-1 w-48 gap-0.5 rounded-xl border p-1 shadow-2xl">
+        <!-- Edit Game Option -->
+        <li>
+            <button type="button"
+                hx-get="/ui/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/properties"
+                hx-target="#game-properties-content"
+                hx-swap="innerHTML"
+                onclick="openPropertiesDrawer()"
+                class="hover:bg-base-200 text-base-content/85 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none focus:outline-none">
+                Edit Game
+            </button>
+        </li>
+        {% if not game.operations.standard and not game.operations.meta_groups and not game.operations.modules %}
+        <li>
+            <span
+                class="text-base-content/40 cursor-default px-3 py-2 text-xs font-semibold select-none">
+                No options available
+            </span>
+        </li>
+        {% endif %}
+
+        <!-- Standard Options -->
+        {% for opt in game.operations.standard %}
+        <li>
+            {% if opt.id == "opt_ignore_game" %}
+            <button type="button"
+                data-source-id="{{ game.source_id }}"
+                data-game-id="{{ game.game_id }}"
+                data-game-name="{{ game.game_name }}"
+                onclick="openIgnoreModal(this.dataset.sourceId, this.dataset.gameId, this.dataset.gameName)"
+                class="hover:bg-base-200 text-base-content/85 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none focus:outline-none">
+                {{ opt.label | safe }}
+            </button>
+            {% else %}
+            <button type="button"
+                data-api-method="{{ opt.api_method | default('POST') }}"
+                data-api-url="{{ opt.api_url | default('') }}"
+                data-api-body='{{ opt.api_body | default({}) | tojson }}'
+                class="hover:bg-base-200 text-base-content/85 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none focus:outline-none">
+                {{ opt.label | safe }}
+            </button>
+            {% endif %}
+        </li>
+        {% endfor %}
+
+        <!-- Divider if meta or module options exist -->
+        {% if game.operations.meta_groups or game.operations.modules %}
+        <li class="border-t border-base-200/80 my-1"></li>
+        {% endif %}
+
+        <!-- Meta Submenu -->
+        {% if game.operations.meta_groups %}
+        <li class="relative group">
+            <div
+                class="text-base-content/85 hover:bg-base-200 flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-bold select-none">
+                <span>Meta</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 opacity-60" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </div>
+            <ul
+                class="dropdown-submenu bg-base-100 border-base-300 w-max max-w-xs min-w-52 gap-0.5 rounded-xl border p-1 shadow-2xl">
+                {% for section_name, section_opts in game.operations.meta_groups.items() %}
+                {% if not loop.first %}
+                <li class="border-t border-base-200/80 my-1"></li>
+                {% endif %}
+                <li class="menu-title px-3 pt-1.5 pb-0.5 text-[10px] font-bold tracking-wider uppercase text-base-content/50">
+                    {{ section_name }}
+                </li>
+                {% for opt in section_opts %}
+                <li>
+                    <button type="button"
+                        data-api-method="{{ opt.api_method | default('POST') }}"
+                        data-api-url="{{ opt.api_url | default('') }}"
+                        data-api-body='{{ opt.api_body | default({}) | tojson }}'
+                        class="hover:bg-base-200 text-base-content/85 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none focus:outline-none">
+                        {{ opt.label | safe }}
+                    </button>
+                </li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </li>
+        {% endif %}
+
+        <!-- Modules Submenu -->
+        {% if game.operations.modules %}
+        <li class="relative group">
+            <div
+                class="text-base-content/85 hover:bg-base-200 flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs font-bold select-none">
+                <span>Modules</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 opacity-60" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </div>
+            <ul
+                class="dropdown-submenu bg-base-100 border-base-300 w-max max-w-xs min-w-56 gap-0.5 rounded-xl border p-1 shadow-2xl">
+                {% for group_name, group_opts in game.operations.modules.items() %}
+                {% if not loop.first %}
+                <li class="border-t border-base-200/80 my-1"></li>
+                {% endif %}
+                <li class="menu-title px-3 pt-1.5 pb-0.5 text-[10px] font-bold tracking-wider uppercase text-base-content/50">
+                    {{ group_name }}
+                </li>
+                {% for opt in group_opts %}
+                <li>
+                    <button type="button"
+                        data-api-method="{{ opt.api_method | default('POST') }}"
+                        data-api-url="{{ opt.api_url | default('') }}"
+                        data-api-body='{{ opt.api_body | default({}) | tojson }}'
+                        class="hover:bg-base-200 text-base-content/85 block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none focus:outline-none">
+                        {{ opt.label | safe }}
+                    </button>
+                </li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </li>
+        {% endif %}
+    </ul>
+</details>
+{% endmacro %}
+
+<!-- Games -->
+{% if games %}
+
+{% if view == 'list' %}
+<!-- List view -->
+{% if page == 1 %}
+<div class="overflow-x-auto">
+    <table class="table-sm table w-full">
+        <thead class="bg-base-200">
+            <tr class="text-base-content/50 text-xs tracking-widest uppercase">
+                <th class="w-12 pr-0"></th>
+                <th class="w-72 pl-0 font-medium">Game Name</th>
+                <th class="w-24 font-medium">Source</th>
+                <th class="hidden w-28 font-medium md:table-cell">Developer</th>
+                <th class="hidden w-28 font-medium md:table-cell">Publisher</th>
+                <th class="w-8 font-medium">Status</th>
+                <th class="w-8 text-right font-medium">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% endif %}
+
+            {% for game in games %}
+            <tr class="hover border-base-200 game-select-item cursor-pointer border-b transition-all duration-150 last:border-0"
+                data-game-id="{{ game.game_id }}" data-source-id="{{ game.source_id }}" {% if loop.last and has_more %}
+                hx-get="/?source_id={{ active_source_id | urlencode }}&q={{ query | urlencode }}&view=list&page={{ next_page }}&status={{ active_status | urlencode }}&sort={{ sort | urlencode }}"
+                hx-trigger="revealed" hx-swap="afterend" {% endif %}>
+                <td class="py-2 pr-0">
+                    <div class="bg-base-300 aspect-[2/3] w-9 overflow-hidden rounded shadow-sm">
+                        <img src="{{ game.cover_url }}" alt="" class="h-full w-full object-cover"
+                            onerror="this.style.display='none';" />
+                    </div>
+                </td>
+                <td class="pl-0 text-sm font-semibold">{{ game.game_name }}</td>
+                <td>
+                    <span class="badge badge-ghost badge-sm text-[10px] font-semibold tracking-wide uppercase">{{
+                        game.source_name }}</span>
+                </td>
+                <td class="text-base-content/75 hidden max-w-[120px] truncate text-xs md:table-cell"
+                    title="{{ game.developers_display }}">{{
+                    game.developers_display or "-" }}</td>
+                <td class="text-base-content/75 hidden max-w-[120px] truncate text-xs md:table-cell"
+                    title="{{ game.publishers_display }}">{{
+                    game.publishers_display or "-" }}</td>
+                <td>
+                    <div class="flex flex-wrap items-center gap-1">
+                        {% if "ignored" in game.states %}
+                        <span
+                            class="badge badge-neutral bg-base-300 text-base-content/60 badge-xs rounded-md border-0 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none"
+                            title="{{ game.ignore_reason or 'Ignored' }}">Ignored</span>
+                        {% elif "is_installed" in game.states %}
+                        <span
+                            class="badge badge-success badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Installed</span>
+                        {% else %}
+                        <span
+                            class="badge badge-neutral bg-base-300 text-base-content/50 badge-xs rounded-md border-0 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Uninstalled</span>
+                        {% endif %}
+
+                        {% if "has_update" in game.states %}
+                        <span
+                            class="badge badge-info badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Update</span>
+                        {% endif %}
+
+                        {% if "missing_metadata" in game.states %}
+                        <span
+                            class="badge badge-warning badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Missing
+                            Meta</span>
+                        {% endif %}
+
+                        {% if "missing_manifest" in game.states %}
+                        <span
+                            class="badge badge-error badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Missing
+                            Manifest</span>
+                        {% endif %}
+
+                        {% if "is_broken" in game.states %}
+                        <span
+                            class="badge badge-error badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none">Broken</span>
+                        {% endif %}
+
+                        {% if game.has_overrides %}
+                        <span
+                            class="badge badge-accent badge-xs rounded-md px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase select-none"
+                            title="Has Override">Override</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td class="py-1 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                        {% if "ignored" in game.states %}
+                        <button type="button"
+                            data-api-method="DELETE"
+                            data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/ignore"
+                            data-api-body="{}"
+                            class="btn btn-xs btn-outline btn-success transition-all duration-150">Unignore</button>
+                        {% elif game.is_installed %}
+                        {% if 'has_update' in game.states %}
+                        <button type="button"
+                            data-api-method="POST"
+                            data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/update"
+                            data-api-body="{}"
+                            class="btn btn-xs btn-warning transition-all duration-150">Update</button>
+                        {% else %}
+                        <button type="button"
+                            data-api-method="POST"
+                            data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/launch"
+                            data-api-body="{}"
+                            class="btn btn-xs btn-primary transition-all duration-150">Launch</button>
+                        {% endif %}
+                        {% else %}
+                        <button type="button"
+                            data-api-method="POST"
+                            data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/install"
+                            data-api-body="{}"
+                            class="btn btn-xs btn-outline transition-all duration-150">Install</button>
+                        {% endif %}
+
+                        <!-- Three-dot menu -->
+                        {{ game_actions_menu(game, "dropdown-end dropdown-bottom", "h-4 w-4", "2") }}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+
+            {% if page == 1 %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% else %}
+<!-- Card view -->
+{% if page == 1 %}
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+    {% endif %}
+
+    {% for game in games %}
+    <div class="group {% if 'ignored' in game.states %}bg-base-200/90 border-base-300/80 shadow-none{% else %}bg-base-100 border-base-300 shadow-sm hover:border-primary/40{% endif %} game-select-item flex cursor-pointer flex-col rounded-xl border transition-all duration-200 hover:shadow-md"
+        data-game-id="{{ game.game_id }}" data-source-id="{{ game.source_id }}" {% if loop.last and has_more %}
+        hx-get="/?source_id={{ active_source_id | urlencode }}&q={{ query | urlencode }}&view=card&page={{ next_page }}&status={{ active_status | urlencode }}&sort={{ sort | urlencode }}"
+        hx-trigger="revealed" hx-swap="afterend" {% endif %}>
+
+        <!-- Cover image -->
+        <div class="relative aspect-[2/3] w-full overflow-hidden rounded-t-xl {% if 'ignored' in game.states %}bg-base-300/80{% else %}bg-base-200{% endif %}">
+            <img src="{{ game.cover_url }}" alt="{{ game.game_name }}" loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+            <!-- Fallback -->
+            <div class="{% if 'ignored' in game.states %}bg-base-300/80{% else %}bg-base-200{% endif %} absolute inset-0 hidden flex-col items-center justify-center p-3 text-center">
+                <span class="text-base-content/30 mb-1 text-[9px] font-bold tracking-widest uppercase">{{
+                    game.source_name
+                    }}</span>
+                <span class="text-base-content/60 line-clamp-3 text-xs leading-snug font-semibold">{{ game.game_name
+                    }}</span>
+            </div>
+
+            <!-- Status badges -->
+            <div class="absolute top-1.5 right-1.5 z-10 flex flex-col items-end gap-1">
+                {% if "ignored" in game.states %}
+                <span
+                    class="badge badge-neutral badge-xs flex h-5 w-5 items-center justify-center rounded-full shadow select-none p-0 text-base-content/75"
+                    title="{{ game.ignore_reason or 'Ignored' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                </span>
+                {% elif "is_installed" in game.states %}
+                <span
+                    class="badge badge-success badge-xs flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold shadow select-none"
+                    title="Installed">✓</span>
+                {% endif %}
+
+                {% if game.has_overrides %}
+                <span
+                    class="badge badge-accent badge-xs flex h-5 w-5 items-center justify-center rounded-full shadow select-none p-0"
+                    title="Has Override">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                </span>
+                {% endif %}
+
+                {% if "missing_manifest" in game.states or "missing_metadata" in game.states or "has_update" in
+                game.states %}
+                <span
+                    class="badge badge-warning badge-xs text-base-content/90 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold shadow select-none"
+                    title="{% if 'missing_manifest' in game.states %}Missing Manifest{% elif 'missing_metadata' in game.states %}Missing Metadata{% else %}Update Available{% endif %}">!</span>
+                {% endif %}
+
+                {% if "is_broken" in game.states %}
+                <span
+                    class="badge badge-error badge-xs flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold shadow select-none"
+                    title="Broken">✕</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="border-base-200 flex flex-grow flex-col gap-2 border-t p-2.5 {% if 'ignored' in game.states %}bg-base-200/50{% endif %}">
+            <div class="flex-grow">
+                <p class="line-clamp-2 min-h-[2.5rem] text-xs leading-snug font-semibold" title="{{ game.game_name }}">
+                    {{ game.game_name }}</p>
+                <p class="text-base-content/40 mt-0.5 text-[10px] font-medium tracking-wide uppercase">{{
+                    game.source_name }}
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-1">
+                {% if "ignored" in game.states %}
+                <button type="button"
+                    data-api-method="DELETE"
+                    data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/ignore"
+                    data-api-body="{}"
+                    class="btn btn-xs btn-outline btn-success flex-grow transition-all duration-150">Unignore</button>
+                {% elif game.is_installed %}
+                {% if 'has_update' in game.states %}
+                <button type="button"
+                    data-api-method="POST"
+                    data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/update"
+                    data-api-body="{}"
+                    class="btn btn-xs btn-warning flex-grow transition-all duration-150">Update</button>
+                {% else %}
+                <button type="button"
+                    data-api-method="POST"
+                    data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/launch"
+                    data-api-body="{}"
+                    class="btn btn-xs btn-primary flex-grow transition-all duration-150">Launch</button>
+                {% endif %}
+                {% else %}
+                <button type="button"
+                    data-api-method="POST"
+                    data-api-url="/api/v1/games/{{ game.source_id | url_segment }}/{{ game.game_id | url_segment }}/install"
+                    data-api-body="{}"
+                    class="btn btn-xs btn-outline flex-grow transition-all duration-150">Install</button>
+                {% endif %}
+
+                <!-- Three-dot dropdown -->
+                {{ game_actions_menu(game, "dropdown-end dropdown-top flex-none", "h-3.5 w-3.5", "2.5") }}
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+
+    {% if page == 1 %}
+</div>
+{% endif %}
+
+{% endif %}
+
+{% else %}
+{% if page == 1 %}
+<div class="border-base-300 bg-base-100 rounded-xl border p-12 text-center shadow-sm">
+    {% if active_status == 'ignored' %}
+    <p class="text-base-content/40 text-sm">No ignored games found.</p>
+    {% else %}
+    <p class="text-base-content/40 text-sm">No games found matching your search or filters.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}

@@ -1,0 +1,14 @@
+[project]
+name = "GameBox"
+package = "game_box"
+venv = ".venv"
+default = "cli"
+elevate = false
+
+[commands]
+cli = { cmd = ["python", "-m", "game_box.cli"], description = "Command-line interface" }
+desktop = { cmd = ["python", "-m", "game_box.app.desktop"], description = "Start desktop window (pywebview)" }
+web = { cmd = ["python", "-m", "game_box.app.main"], description = "Start web console (http://127.0.0.1:58000)" }
+sync = { cmd = ["python", "-m", "game_box.cli", "sync"], description = "Sync games for all sources" }
+verify = { cmd = ["python", "-m", "game_box.cli", "verify"], description = "Verify games for all sources" }
+meta = { cmd = ["python", "-m", "game_box.cli", "meta"], description = "Download metadata for all sources" }

@@ -1,0 +1,45 @@
+# Module Config Template
+
+[backuphandler]
+enabled = false
+backup_handler_dir = "C:/path/to/backup-handler"
+profiles_dir = "modules/backuphandler/profiles"
+mode = "versioning"
+archive = true
+archive_versions = true
+archive_encrypt = false
+
+[launchboxupdater]
+enabled = false
+bridge_url = "http://127.0.0.1:58100"
+bridge_token = ""
+executable_path = ""
+auto_start = false
+check_launchbox_running = false
+global_sources = []
+global_exclude_sources = []
+
+[playniteupdater]
+enabled = false
+bridge_url = "http://127.0.0.1:58101"
+bridge_token = ""
+executable_path = ""
+auto_start = false
+check_playnite_running = false
+global_sources = []
+global_exclude_sources = []
+
+[nonsteamupdater]
+enabled = false
+non_steam_updater_dir = "C:/path/to/non-steam-game-updater"
+check_steam_running = true
+steam3_id = ""
+global_sources = []
+global_exclude_sources = []
+
+[ignoresgenerator]
+enabled = true
+fuzzy_threshold = 0.82
+priority = ["steam", "epic", "gog", "amazon", "xbox"]
+includes_dir = "modules/ignoresgenerator/includes"
+# exceptions = { steam = ["123456"] }

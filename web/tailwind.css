@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme static {
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+@source "./templates";
+@source "./static/app.js";
+@source "./static/job_console.js";
+@source "./static/terminal.js";
+@source "../src/game_box/app/routes/pages.py";
+
+@plugin "daisyui";

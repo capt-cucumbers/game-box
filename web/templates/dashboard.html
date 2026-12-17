@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+
+    <form id="filter-form" hx-get="/" hx-target="#games-grid" hx-replace-url="true"
+          hx-trigger="submit, keyup changed delay:250ms from:#search-input, gameUpdated from:body">
+        <input type="hidden" id="filter-source_id" name="source_id" value="{{ active_source_id }}" />
+        <input type="hidden" id="filter-status" name="status" value="{{ active_status }}" />
+        <input type="hidden" id="filter-sort" name="sort" value="{{ sort }}" />
+        <input type="hidden" id="filter-view" name="view" value="{{ view }}" />
+    </form>
+
+    <!-- Source Filters -->
+    <div class="bg-base-100 border-base-300 rounded-xl border px-4 py-2.5 shadow-sm">
+        {% include "components/source_filters.html" %}
+    </div>
+
+    <!-- Sticky & Controls -->
+    <div class="bg-base-200 sticky top-16 z-30 border-b border-base-300 pt-3 pb-5">
+        <div class="flex flex-col gap-3">
+            <!-- Library Stats -->
+            {% include "components/library_stats.html" %}
+
+            <!-- Search/Filter Bar -->
+            <div class="flex flex-col justify-between gap-3 px-1 sm:flex-row sm:items-center">
+                <div class="flex w-full flex-1 items-center gap-3 sm:max-w-2xl">
+                    <!-- Operations Dropdown -->
+                    {% set dropdown_title = active_source_name ~ " Operations" if active_source_name else "Global Operations" %}
+                    {% include "components/operations_dropdown.html" %}
+
+                    <!-- Status Dropdown -->
+                    {% include "components/status_dropdown.html" %}
+
+                    <!-- Search Bar -->
+                    {% include "components/search_bar.html" %}
+                </div>
+
+                <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                    <!-- Sort Dropdown -->
+                    {% include "components/sort_dropdown.html" %}
+
+                    <!-- Ignored Archive Toggle -->
+                    {% include "components/ignored_toggle.html" %}
+
+                    <!-- Card / List Toggle -->
+                    {% include "components/view_toggle.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Startup Auto-Sync Job State (consumed by terminal.js to auto-open drawer) -->
+    <div id="startup-sync-state" data-startup-sync-job="{{ startup_sync_job_id or '' }}" class="hidden"></div>
+
+    <!-- Game Grid / List -->
+    <div id="games-grid" class="mt-0 w-full">
+        {% include "fragments/game_grid.html" %}
+    </div>
+
+</div>
+{% endblock %}
